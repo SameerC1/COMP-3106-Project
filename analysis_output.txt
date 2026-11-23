@@ -1,0 +1,695 @@
+--- Cell 3 ---
+
+================================================================================
+SpamBase
+================================================================================
+
+shape:
+(4601, 58)
+
+data Types:
+word_freq_make                float64
+word_freq_address             float64
+word_freq_all                 float64
+word_freq_3d                  float64
+word_freq_our                 float64
+word_freq_over                float64
+word_freq_remove              float64
+word_freq_internet            float64
+word_freq_order               float64
+word_freq_mail                float64
+word_freq_receive             float64
+word_freq_will                float64
+word_freq_people              float64
+word_freq_report              float64
+word_freq_addresses           float64
+word_freq_free                float64
+word_freq_business            float64
+word_freq_email               float64
+word_freq_you                 float64
+word_freq_credit              float64
+word_freq_your                float64
+word_freq_font                float64
+word_freq_000                 float64
+word_freq_money               float64
+word_freq_hp                  float64
+word_freq_hpl                 float64
+word_freq_george              float64
+word_freq_650                 float64
+word_freq_lab                 float64
+word_freq_labs                float64
+word_freq_telnet              float64
+word_freq_857                 float64
+word_freq_data                float64
+word_freq_415                 float64
+word_freq_85                  float64
+word_freq_technology          float64
+word_freq_1999                float64
+word_freq_parts               float64
+word_freq_pm                  float64
+word_freq_direct              float64
+word_freq_cs                  float64
+word_freq_meeting             float64
+word_freq_original            float64
+word_freq_project             float64
+word_freq_re                  float64
+word_freq_edu                 float64
+word_freq_table               float64
+word_freq_conference          float64
+char_freq_;                   float64
+char_freq_(                   float64
+char_freq_[                   float64
+char_freq_!                   float64
+char_freq_$                   float64
+char_freq_#                   float64
+capital_run_length_average    float64
+capital_run_length_longest      int64
+capital_run_length_total        int64
+spam                            int64
+dtype: object
+
+first 5 Rows:
+
+   word_freq_make  word_freq_address  word_freq_all  word_freq_3d  \
+0            0.00               0.64           0.64           0.0   
+1            0.21               0.28           0.50           0.0   
+2            0.06               0.00           0.71           0.0   
+3            0.00               0.00           0.00           0.0   
+4            0.00               0.00           0.00           0.0   
+
+   word_freq_our  word_freq_over  word_freq_remove  word_freq_internet  \
+0           0.32            0.00              0.00                0.00   
+1           0.14            0.28              0.21                0.07   
+2           1.23            0.19              0.19                0.12   
+3           0.63            0.00              0.31                0.63   
+4           0.63            0.00              0.31                0.63   
+
+   word_freq_order  word_freq_mail  word_freq_receive  word_freq_will  \
+0             0.00            0.00               0.00            0.64   
+1             0.00            0.94               0.21            0.79   
+2             0.64            0.25               0.38            0.45   
+3             0.31            0.63               0.31            0.31   
+4             0.31            0.63               0.31            0.31   
+
+   word_freq_people  word_freq_report  word_freq_addresses  word_freq_free  \
+0              0.00              0.00                 0.00            0.32   
+1              0.65              0.21                 0.14            0.14   
+2              0.12              0.00                 1.75            0.06   
+3              0.31              0.00                 0.00            0.31   
+4              0.31              0.00                 0.00            0.31   
+
+   word_freq_business  word_freq_email  word_freq_you  word_freq_credit  \
+0                0.00             1.29           1.93              0.00   
+1                0.07             0.28           3.47              0.00   
+2                0.06             1.03           1.36              0.32   
+3                0.00             0.00           3.18              0.00   
+4                0.00             0.00           3.18              0.00   
+
+   word_freq_your  word_freq_font  word_freq_000  word_freq_money  \
+0            0.96             0.0           0.00             0.00   
+1            1.59             0.0           0.43             0.43   
+2            0.51             0.0           1.16             0.06   
+3            0.31             0.0           0.00             0.00   
+4            0.31             0.0           0.00             0.00   
+
+   word_freq_hp  word_freq_hpl  word_freq_george  word_freq_650  \
+0           0.0            0.0               0.0            0.0   
+1           0.0            0.0               0.0            0.0   
+2           0.0            0.0               0.0            0.0   
+3           0.0            0.0               0.0            0.0   
+4           0.0            0.0               0.0            0.0   
+
+   word_freq_lab  word_freq_labs  word_freq_telnet  word_freq_857  \
+0            0.0             0.0               0.0            0.0   
+1            0.0             0.0               0.0            0.0   
+2            0.0             0.0               0.0            0.0   
+3            0.0             0.0               0.0            0.0   
+4            0.0             0.0               0.0            0.0   
+
+   word_freq_data  word_freq_415  word_freq_85  word_freq_technology  \
+0             0.0            0.0           0.0                   0.0   
+1             0.0            0.0           0.0                   0.0   
+2             0.0            0.0           0.0                   0.0   
+3             0.0            0.0           0.0                   0.0   
+4             0.0            0.0           0.0                   0.0   
+
+   word_freq_1999  word_freq_parts  word_freq_pm  word_freq_direct  \
+0            0.00              0.0           0.0              0.00   
+1            0.07              0.0           0.0              0.00   
+2            0.00              0.0           0.0              0.06   
+3            0.00              0.0           0.0              0.00   
+4            0.00              0.0           0.0              0.00   
+
+   word_freq_cs  word_freq_meeting  word_freq_original  word_freq_project  \
+0           0.0                0.0                0.00                0.0   
+1           0.0                0.0                0.00                0.0   
+2           0.0                0.0                0.12                0.0   
+3           0.0                0.0                0.00                0.0   
+4           0.0                0.0                0.00                0.0   
+
+   word_freq_re  word_freq_edu  word_freq_table  word_freq_conference  \
+0          0.00           0.00              0.0                   0.0   
+1          0.00           0.00              0.0                   0.0   
+2          0.06           0.06              0.0                   0.0   
+3          0.00           0.00              0.0                   0.0   
+4          0.00           0.00              0.0                   0.0   
+
+   char_freq_;  char_freq_(  char_freq_[  char_freq_!  char_freq_$  \
+0         0.00        0.000          0.0        0.778        0.000   
+1         0.00        0.132          0.0        0.372        0.180   
+2         0.01        0.143          0.0        0.276        0.184   
+3         0.00        0.137          0.0        0.137        0.000   
+4         0.00        0.135          0.0        0.135        0.000   
+
+   char_freq_#  capital_run_length_average  capital_run_length_longest  \
+0        0.000                       3.756                          61   
+1        0.048                       5.114                         101   
+2        0.010                       9.821                         485   
+3        0.000                       3.537                          40   
+4        0.000                       3.537                          40   
+
+   capital_run_length_total  spam  
+0                       278     1  
+1                      1028     1  
+2                      2259     1  
+3                       191     1  
+4                       191     1  
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+
+shape:
+(569, 33)
+
+data Types:
+id                           int64
+diagnosis                      str
+radius_mean                float64
+texture_mean               float64
+perimeter_mean             float64
+area_mean                  float64
+smoothness_mean            float64
+compactness_mean           float64
+concavity_mean             float64
+concave points_mean        float64
+symmetry_mean              float64
+fractal_dimension_mean     float64
+radius_se                  float64
+texture_se                 float64
+perimeter_se               float64
+area_se                    float64
+smoothness_se              float64
+compactness_se             float64
+concavity_se               float64
+concave points_se          float64
+symmetry_se                float64
+fractal_dimension_se       float64
+radius_worst               float64
+texture_worst              float64
+perimeter_worst            float64
+area_worst                 float64
+smoothness_worst           float64
+compactness_worst          float64
+concavity_worst            float64
+concave points_worst       float64
+symmetry_worst             float64
+fractal_dimension_worst    float64
+Unnamed: 32                float64
+dtype: object
+
+first 5 Rows:
+
+         id diagnosis  radius_mean  texture_mean  perimeter_mean  area_mean  \
+0    842302         M        17.99         10.38          122.80     1001.0   
+1    842517         M        20.57         17.77          132.90     1326.0   
+2  84300903         M        19.69         21.25          130.00     1203.0   
+3  84348301         M        11.42         20.38           77.58      386.1   
+4  84358402         M        20.29         14.34          135.10     1297.0   
+
+   smoothness_mean  compactness_mean  concavity_mean  concave points_mean  \
+0          0.11840           0.27760          0.3001              0.14710   
+1          0.08474           0.07864          0.0869              0.07017   
+2          0.10960           0.15990          0.1974              0.12790   
+3          0.14250           0.28390          0.2414              0.10520   
+4          0.10030           0.13280          0.1980              0.10430   
+
+   symmetry_mean  fractal_dimension_mean  radius_se  texture_se  perimeter_se  \
+0         0.2419                 0.07871     1.0950      0.9053         8.589   
+1         0.1812                 0.05667     0.5435      0.7339         3.398   
+2         0.2069                 0.05999     0.7456      0.7869         4.585   
+3         0.2597                 0.09744     0.4956      1.1560         3.445   
+4         0.1809                 0.05883     0.7572      0.7813         5.438   
+
+   area_se  smoothness_se  compactness_se  concavity_se  concave points_se  \
+0   153.40       0.006399         0.04904       0.05373            0.01587   
+1    74.08       0.005225         0.01308       0.01860            0.01340   
+2    94.03       0.006150         0.04006       0.03832            0.02058   
+3    27.23       0.009110         0.07458       0.05661            0.01867   
+4    94.44       0.011490         0.02461       0.05688            0.01885   
+
+   symmetry_se  fractal_dimension_se  radius_worst  texture_worst  \
+0      0.03003              0.006193         25.38          17.33   
+1      0.01389              0.003532         24.99          23.41   
+2      0.02250              0.004571         23.57          25.53   
+3      0.05963              0.009208         14.91          26.50   
+4      0.01756              0.005115         22.54          16.67   
+
+   perimeter_worst  area_worst  smoothness_worst  compactness_worst  \
+0           184.60      2019.0            0.1622             0.6656   
+1           158.80      1956.0            0.1238             0.1866   
+2           152.50      1709.0            0.1444             0.4245   
+3            98.87       567.7            0.2098             0.8663   
+4           152.20      1575.0            0.1374             0.2050   
+
+   concavity_worst  concave points_worst  symmetry_worst  \
+0           0.7119                0.2654          0.4601   
+1           0.2416                0.1860          0.2750   
+2           0.4504                0.2430          0.3613   
+3           0.6869                0.2575          0.6638   
+4           0.4000                0.1625          0.2364   
+
+   fractal_dimension_worst  Unnamed: 32  
+0                  0.11890          NaN  
+1                  0.08902          NaN  
+2                  0.08758          NaN  
+3                  0.17300          NaN  
+4                  0.07678          NaN  
+
+--- Cell 4 ---
+
+================================================================================
+SpamBase
+================================================================================
+
+Series([], dtype: int64)
+total missing: 0
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+
+Unnamed: 32    569
+dtype: int64
+total missing: 569
+
+
+--- Cell 5 ---
+
+================================================================================
+SpamBase
+================================================================================
+all columns are numeric
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+non numeric columns:
+
+diagnosis
+diagnosis
+B    357
+M    212
+Name: count, dtype: int64
+
+
+--- Cell 6 ---
+
+================================================================================
+SpamBase
+================================================================================
+inf vals: 0
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+inf vals: 0
+
+
+--- Cell 7 ---
+
+================================================================================
+SpamBase
+================================================================================
+duplicate rows: 391
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+duplicate rows: 0
+
+
+--- Cell 8 ---
+
+================================================================================
+SpamBase
+================================================================================
+duplicate feature vectors: 391
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+duplicate feature vectors: 0
+
+
+--- Cell 9 ---
+target 'class' not found in SpamBase.
+available columns:
+['word_freq_make', 'word_freq_address', 'word_freq_all', 'word_freq_3d', 'word_freq_our', 'word_freq_over', 'word_freq_remove', 'word_freq_internet', 'word_freq_order', 'word_freq_mail', 'word_freq_receive', 'word_freq_will', 'word_freq_people', 'word_freq_report', 'word_freq_addresses', 'word_freq_free', 'word_freq_business', 'word_freq_email', 'word_freq_you', 'word_freq_credit', 'word_freq_your', 'word_freq_font', 'word_freq_000', 'word_freq_money', 'word_freq_hp', 'word_freq_hpl', 'word_freq_george', 'word_freq_650', 'word_freq_lab', 'word_freq_labs', 'word_freq_telnet', 'word_freq_857', 'word_freq_data', 'word_freq_415', 'word_freq_85', 'word_freq_technology', 'word_freq_1999', 'word_freq_parts', 'word_freq_pm', 'word_freq_direct', 'word_freq_cs', 'word_freq_meeting', 'word_freq_original', 'word_freq_project', 'word_freq_re', 'word_freq_edu', 'word_freq_table', 'word_freq_conference', 'char_freq_;', 'char_freq_(', 'char_freq_[', 'char_freq_!', 'char_freq_$', 'char_freq_#', 'capital_run_length_average', 'capital_run_length_longest', 'capital_run_length_total', 'spam']
+
+diagnosis
+B    357
+M    212
+Name: count, dtype: int64
+diagnosis
+B    62.741652
+M    37.258348
+Name: count, dtype: float64
+
+--- Cell 10 ---
+
+================================================================================
+SpamBase
+================================================================================
+Target column 'class' not found.
+Available columns: ['word_freq_make', 'word_freq_address', 'word_freq_all', 'word_freq_3d', 'word_freq_our', 'word_freq_over', 'word_freq_remove', 'word_freq_internet', 'word_freq_order', 'word_freq_mail', 'word_freq_receive', 'word_freq_will', 'word_freq_people', 'word_freq_report', 'word_freq_addresses', 'word_freq_free', 'word_freq_business', 'word_freq_email', 'word_freq_you', 'word_freq_credit', 'word_freq_your', 'word_freq_font', 'word_freq_000', 'word_freq_money', 'word_freq_hp', 'word_freq_hpl', 'word_freq_george', 'word_freq_650', 'word_freq_lab', 'word_freq_labs', 'word_freq_telnet', 'word_freq_857', 'word_freq_data', 'word_freq_415', 'word_freq_85', 'word_freq_technology', 'word_freq_1999', 'word_freq_parts', 'word_freq_pm', 'word_freq_direct', 'word_freq_cs', 'word_freq_meeting', 'word_freq_original', 'word_freq_project', 'word_freq_re', 'word_freq_edu', 'word_freq_table', 'word_freq_conference', 'char_freq_;', 'char_freq_(', 'char_freq_[', 'char_freq_!', 'char_freq_$', 'char_freq_#', 'capital_run_length_average', 'capital_run_length_longest', 'capital_run_length_total', 'spam']
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+Class transitions: 214
+appears reasonably shuffled
+
+
+--- Cell 11 ---
+
+================================================================================
+SpamBase
+================================================================================
+
+                            Min        Max        Mean         Std
+word_freq_make              0.0      4.540    0.104553    0.305358
+word_freq_address           0.0     14.280    0.213015    1.290575
+word_freq_all               0.0      5.100    0.280656    0.504143
+word_freq_3d                0.0     42.810    0.065425    1.395151
+word_freq_our               0.0     10.000    0.312223    0.672513
+word_freq_over              0.0      5.880    0.095901    0.273824
+word_freq_remove            0.0      7.270    0.114208    0.391441
+word_freq_internet          0.0     11.110    0.105295    0.401071
+word_freq_order             0.0      5.260    0.090067    0.278616
+word_freq_mail              0.0     18.180    0.239413    0.644755
+word_freq_receive           0.0      2.610    0.059824    0.201545
+word_freq_will              0.0      9.670    0.541702    0.861698
+word_freq_people            0.0      5.550    0.093930    0.301036
+word_freq_report            0.0     10.000    0.058626    0.335184
+word_freq_addresses         0.0      4.410    0.049205    0.258843
+word_freq_free              0.0     20.000    0.248848    0.825792
+word_freq_business          0.0      7.140    0.142586    0.444055
+word_freq_email             0.0      9.090    0.184745    0.531122
+word_freq_you               0.0     18.750    1.662100    1.775481
+word_freq_credit            0.0     18.180    0.085577    0.509767
+word_freq_your              0.0     11.110    0.809761    1.200810
+word_freq_font              0.0     17.100    0.121202    1.025756
+word_freq_000               0.0      5.450    0.101645    0.350286
+word_freq_money             0.0     12.500    0.094269    0.442636
+word_freq_hp                0.0     20.830    0.549504    1.671349
+word_freq_hpl               0.0     16.660    0.265384    0.886955
+word_freq_george            0.0     33.330    0.767305    3.367292
+word_freq_650               0.0      9.090    0.124845    0.538576
+word_freq_lab               0.0     14.280    0.098915    0.593327
+word_freq_labs              0.0      5.880    0.102852    0.456682
+word_freq_telnet            0.0     12.500    0.064753    0.403393
+word_freq_857               0.0      4.760    0.047048    0.328559
+word_freq_data              0.0     18.180    0.097229    0.555907
+word_freq_415               0.0      4.760    0.047835    0.329445
+word_freq_85                0.0     20.000    0.105412    0.532260
+word_freq_technology        0.0      7.690    0.097477    0.402623
+word_freq_1999              0.0      6.890    0.136953    0.423451
+word_freq_parts             0.0      8.330    0.013201    0.220651
+word_freq_pm                0.0     11.110    0.078629    0.434672
+word_freq_direct            0.0      4.760    0.064834    0.349916
+word_freq_cs                0.0      7.140    0.043667    0.361205
+word_freq_meeting           0.0     14.280    0.132339    0.766819
+word_freq_original          0.0      3.570    0.046099    0.223812
+word_freq_project           0.0     20.000    0.079196    0.621976
+word_freq_re                0.0     21.420    0.301224    1.011687
+word_freq_edu               0.0     22.050    0.179824    0.911119
+word_freq_table             0.0      2.170    0.005444    0.076274
+word_freq_conference        0.0     10.000    0.031869    0.285735
+char_freq_;                 0.0      4.385    0.038575    0.243471
+char_freq_(                 0.0      9.752    0.139030    0.270355
+char_freq_[                 0.0      4.081    0.016976    0.109394
+char_freq_!                 0.0     32.478    0.269071    0.815672
+char_freq_$                 0.0      6.003    0.075811    0.245882
+char_freq_#                 0.0     19.829    0.044238    0.429342
+capital_run_length_average  1.0   1102.500    5.191515   31.729449
+capital_run_length_longest  1.0   9989.000   52.172789  194.891310
+capital_run_length_total    1.0  15841.000  283.289285  606.347851
+spam                        0.0      1.000    0.394045    0.488698
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+
+                                 Min           Max          Mean           Std
+id                       8670.000000  9.113205e+08  3.037183e+07  1.250206e+08
+radius_mean                 6.981000  2.811000e+01  1.412729e+01  3.524049e+00
+texture_mean                9.710000  3.928000e+01  1.928965e+01  4.301036e+00
+perimeter_mean             43.790000  1.885000e+02  9.196903e+01  2.429898e+01
+area_mean                 143.500000  2.501000e+03  6.548891e+02  3.519141e+02
+smoothness_mean             0.052630  1.634000e-01  9.636028e-02  1.406413e-02
+compactness_mean            0.019380  3.454000e-01  1.043410e-01  5.281276e-02
+concavity_mean              0.000000  4.268000e-01  8.879932e-02  7.971981e-02
+concave points_mean         0.000000  2.012000e-01  4.891915e-02  3.880284e-02
+symmetry_mean               0.106000  3.040000e-01  1.811619e-01  2.741428e-02
+fractal_dimension_mean      0.049960  9.744000e-02  6.279761e-02  7.060363e-03
+radius_se                   0.111500  2.873000e+00  4.051721e-01  2.773127e-01
+texture_se                  0.360200  4.885000e+00  1.216853e+00  5.516484e-01
+perimeter_se                0.757000  2.198000e+01  2.866059e+00  2.021855e+00
+area_se                     6.802000  5.422000e+02  4.033708e+01  4.549101e+01
+smoothness_se               0.001713  3.113000e-02  7.040979e-03  3.002518e-03
+compactness_se              0.002252  1.354000e-01  2.547814e-02  1.790818e-02
+concavity_se                0.000000  3.960000e-01  3.189372e-02  3.018606e-02
+concave points_se           0.000000  5.279000e-02  1.179614e-02  6.170285e-03
+symmetry_se                 0.007882  7.895000e-02  2.054230e-02  8.266372e-03
+fractal_dimension_se        0.000895  2.984000e-02  3.794904e-03  2.646071e-03
+radius_worst                7.930000  3.604000e+01  1.626919e+01  4.833242e+00
+texture_worst              12.020000  4.954000e+01  2.567722e+01  6.146258e+00
+perimeter_worst            50.410000  2.512000e+02  1.072612e+02  3.360254e+01
+area_worst                185.200000  4.254000e+03  8.805831e+02  5.693570e+02
+smoothness_worst            0.071170  2.226000e-01  1.323686e-01  2.283243e-02
+compactness_worst           0.027290  1.058000e+00  2.542650e-01  1.573365e-01
+concavity_worst             0.000000  1.252000e+00  2.721885e-01  2.086243e-01
+concave points_worst        0.000000  2.910000e-01  1.146062e-01  6.573234e-02
+symmetry_worst              0.156500  6.638000e-01  2.900756e-01  6.186747e-02
+fractal_dimension_worst     0.055040  2.075000e-01  8.394582e-02  1.806127e-02
+Unnamed: 32                      NaN           NaN           NaN           NaN
+
+--- Cell 12 ---
+
+================================================================================
+SpamBase
+================================================================================
+
+char_freq_#                   31.062064
+capital_run_length_longest    30.764993
+word_freq_parts               28.263216
+word_freq_3d                  26.227744
+capital_run_length_average    23.761923
+char_freq_[                   21.083545
+word_freq_table               19.867691
+word_freq_conference          19.720446
+word_freq_project             18.771515
+char_freq_!                   18.658004
+word_freq_85                  15.230811
+word_freq_money               14.687028
+word_freq_credit              14.602587
+char_freq_;                   13.708621
+char_freq_(                   13.583755
+word_freq_data                13.190056
+word_freq_telnet              12.669081
+word_freq_cs                  12.587900
+word_freq_pm                  12.056912
+word_freq_report              11.754645
+word_freq_lab                 11.370232
+char_freq_$                   11.163141
+word_freq_free                10.763594
+word_freq_857                 10.549184
+word_freq_415                 10.475181
+word_freq_edu                 10.122663
+word_freq_address             10.086811
+word_freq_font                 9.975441
+word_freq_internet             9.724848
+word_freq_meeting              9.455755
+word_freq_direct               9.147029
+word_freq_re                   9.146093
+capital_run_length_total       8.709850
+word_freq_mail                 8.487810
+word_freq_technology           7.673461
+word_freq_original             7.629228
+word_freq_addresses            6.971041
+word_freq_people               6.955548
+word_freq_remove               6.765580
+word_freq_labs                 6.636015
+word_freq_650                  6.606534
+word_freq_hpl                  6.350012
+word_freq_over                 5.956953
+word_freq_george               5.744493
+word_freq_hp                   5.716843
+word_freq_000                  5.713775
+word_freq_business             5.688642
+word_freq_make                 5.675639
+word_freq_receive              5.510250
+word_freq_email                5.413754
+word_freq_1999                 5.323492
+word_freq_order                5.226067
+word_freq_our                  4.747126
+word_freq_all                  3.009249
+word_freq_will                 2.867354
+word_freq_your                 2.435527
+word_freq_you                  1.591674
+spam                           0.433811
+dtype: float64
+
+================================================================================
+Breast Cancer Wisconsin
+================================================================================
+
+id                         6.473752
+area_se                    5.447186
+concavity_se               5.110463
+fractal_dimension_se       3.923969
+perimeter_se               3.443615
+radius_se                  3.088612
+smoothness_se              2.314450
+symmetry_se                2.195133
+compactness_se             1.902221
+area_worst                 1.859373
+fractal_dimension_worst    1.662579
+texture_se                 1.646444
+area_mean                  1.645732
+compactness_worst          1.473555
+concave points_se          1.444678
+symmetry_worst             1.433928
+concavity_mean             1.401180
+fractal_dimension_mean     1.304489
+compactness_mean           1.190123
+concave points_mean        1.171180
+concavity_worst            1.150237
+perimeter_worst            1.128164
+radius_worst               1.103115
+perimeter_mean             0.990650
+radius_mean                0.942380
+symmetry_mean              0.725609
+texture_mean               0.650450
+texture_worst              0.498321
+concave points_worst       0.492616
+smoothness_mean            0.456324
+smoothness_worst           0.415426
+Unnamed: 32                     NaN
+dtype: float64
+
+--- Cell 13 ---
+C:\Users\samee\OneDrive\Documents\GitHub\COMP-3106-Project\splits\wdbc.csv
+File exists? True
+
+
+--- Cell 14 ---
+Internal validation: 86.67%
+Holdout validation:  89.52%
+Optimism gap:        -2.85 percentage points
+
+
+--- Cell 15 ---
+Saved to C:\Users\samee\OneDrive\Documents\GitHub\COMP-3106-Project\analysis_output.txt
+
+
+--- Cell 16 ---
+PASS: loaded the saved development rows for WDBC and Spambase.
+
+
+--- Cell 17 ---
+PASS wdbc: selector includes exactly 84 validation rows.
+PASS spambase: selector includes exactly 690 validation rows.
+
+
+--- Cell 18 ---
+PASS wdbc: 32 validation copies with labels preserved.
+PASS spambase: 219 validation copies with labels preserved.
+PASS: donor reuse, missing donors, and no added copies.
+
+
+--- Cell 19 ---
+PASS: 14 benchmark results and matching trace runs.
+
+
+--- Cell 20 ---
+PASS: audited 37,675 trace rows and verified all six manual repairs.
+
+     dataset               condition         method  \
+0       wdbc                   clean       original   
+1       wdbc  feature_selection_leak       original   
+2       wdbc  feature_selection_leak  manual_repair   
+3       wdbc       oversampling_leak       original   
+4       wdbc       oversampling_leak  manual_repair   
+5       wdbc           combined_leak       original   
+6       wdbc           combined_leak  manual_repair   
+7   spambase                   clean       original   
+8   spambase  feature_selection_leak       original   
+9   spambase  feature_selection_leak  manual_repair   
+10  spambase       oversampling_leak       original   
+11  spambase       oversampling_leak  manual_repair   
+12  spambase           combined_leak       original   
+13  spambase           combined_leak  manual_repair   
+
+    internal_balanced_accuracy  holdout_balanced_accuracy  gap_pp  \
+0                       0.8667                     0.8952 -2.8531   
+1                       0.8667                     0.8952 -2.8531   
+2                       0.8667                     0.8952 -2.8531   
+3                       0.8990                     0.9048 -0.5797   
+4                       0.8667                     0.8952 -2.8531   
+5                       0.8990                     0.9048 -0.5797   
+6                       0.8667                     0.8952 -2.8531   
+7                       0.8862                     0.8849  0.1249   
+8                       0.8733                     0.8870 -1.3748   
+9                       0.8862                     0.8849  0.1249   
+10                      0.8842                     0.8773  0.6915   
+11                      0.8862                     0.8849  0.1249   
+12                      0.8708                     0.8833 -1.2495   
+13                      0.8862                     0.8849  0.1249   
+
+    selector_internal_rows  classifier_internal_copies  
+0                        0                           0  
+1                       84                           0  
+2                        0                           0  
+3                        0                          32  
+4                        0                           0  
+5                       84                          32  
+6                        0                           0  
+7                        0                           0  
+8                      690                           0  
+9                        0                           0  
+10                       0                         219  
+11                       0                           0  
+12                     690                         219  
+13                       0                           0  
+
+--- Cell 21 ---
+PASS wdbc: clean baseline and both partial repairs.
+PASS spambase: clean baseline and both partial repairs.
+
+
+--- Cell 22 ---
+[31m---------------------------------------------------------------------------[39m
+[31mAttributeError[39m                            Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[22][39m[32m, line 17[39m
+[32m     13[39m             condition=condition,
+[32m     14[39m             partitions_by_seed={[32m42[39m: partitions},
+[32m     15[39m         )
+[32m     16[39m 
+[32m---> [39m[32m17[39m         results=[evaluator.evaluate(edits) [38;5;28;01mfor[39;00m edits [38;5;28;01min[39;00m edit_options]
+[32m     18[39m         best=select_best_candidate(results)
+[32m     19[39m 
+[32m     20[39m         print(f"\n{dataset} | {condition}")
+
+[31mAttributeError[39m: 'CaseEvaluator' object has no attribute 'evaluate'

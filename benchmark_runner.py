@@ -1,4 +1,4 @@
-"""Run the four foundation benchmark conditions and their manual repairs."""
+#run four foundation benchmark conditions and manual repairs
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -21,11 +21,11 @@ CASES={
     "combined_leak": (True, True),
 }
 #save results beside this script regardless of where the command is run
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR=Path(__file__).resolve().parent / "results"
 
 
 def load_partitions(dataset):
-    """Load and validate the saved assignments, then get the development rows."""
+    #Load and validate the saved assignments, then get the development rows.
     X,y,row_ids=DATASETS[dataset]()
     assignments=load_splits(SPLITS_DIR / f"{dataset}.csv", X, y, row_ids)
     #reuse these across every case and repair for this dataset
@@ -36,7 +36,7 @@ def load_partitions(dataset):
 
 
 def evaluate_case(partitions, condition, *, restrict_selector=False, restrict_oversampling=False):
-    """Fit one condition and score it on the unchanged validation rows."""
+    #Fit one condition and score it on the unchanged validation rows
     X_train, y_train=partitions["train"]
     X_internal, y_internal=partitions["internal_val"]
     X_holdout, y_holdout=partitions["holdout_val"]
@@ -88,7 +88,7 @@ def evaluate_case(partitions, condition, *, restrict_selector=False, restrict_ov
 
 
 def source_trace(run, partitions, fitted):
-    """Create one trace row per observation used at either fit step."""
+    #create one trace row per observation used at either fit step
     _, y_train=partitions["train"]
     _, y_internal=partitions["internal_val"]
     labels=pd.concat([y_train, y_internal])
@@ -113,14 +113,14 @@ def main():
     summaries=[]
     traces=[]
     for dataset in DATASETS:
-        partitions = load_partitions(dataset)
+        partitions=load_partitions(dataset)
         for condition, leaks in CASES.items():
-            variants = [("original", False, False)]
+            variants=[("original", False, False)]
             if any(leaks):
                 variants.append(("manual_repair", *leaks))
 
             for method, restrict_selector, restrict_oversampling in variants:
-                run = {"dataset": dataset, "condition": condition, "method": method}
+                run={"dataset": dataset, "condition": condition, "method": method}
                 metrics, fitted = evaluate_case(
                     partitions,
                     condition,
