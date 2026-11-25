@@ -1,16 +1,5 @@
 #comparing repair candidates on paired development splits
-
-
-from math import isfinite
-from statistics import mean
-from time import perf_counter
-
-
-MAX_HOLDOUT_LOSS_PP=2.0
-ROUNDING_TOLERANCE_PP=1e-9
-NO_EDITS=(False, False)
-
-
+from repair_rules import detect_leaks
 from math import isfinite
 from statistics import mean
 from time import perf_counter
@@ -48,34 +37,27 @@ class CaseEvaluator:
 
 
     def _fit_and_audit(self, partitions, edits):
-            restrict_selector, restrict_oversampling = edits
-            started=perf_counter()
-            metrics, fitted=self._score_case(
-                partitions,
-                self._condition,
-                restrict_selector=restrict_selector,
-                restrict_oversampling=restrict_oversampling,
-            )
-            train_ids=partitions["train"][0].index
-            selector_training_only=bool(
-                len(fitted.selector_fit_ids) and fitted.selector_fit_ids.isin(train_ids).all()
-            )
-            oversampling_training_only=bool(
-                len(fitted.classifier_source_ids)
-                and fitted.classifier_source_ids.isin(train_ids).all()
-            )
-            return {
-                "metrics":metrics,
-                "fitted":fitted,
-                "selector_training_only":selector_training_only,
-                "oversampling_training_only":oversampling_training_only,
-                "trace_clean":selector_training_only and oversampling_training_only,
-                "runtime_s":perf_counter() - started,
-            }
+        restrict_selector, restrict_oversampling = edits
+        started = perf_counter()
+        metrics, fitted = self._score_case(
+            partitions,
+            self._condition,
+            restrict_selector=restrict_selector,
+            restrict_oversampling=restrict_oversampling,
+        )
+        flags=detect_leaks(fitted, partitions["train"][0].index)
+        return {
+            "metrics": metrics,
+            "fitted": fitted,
+            "selector_training_only": "selector" not in flags,
+            "oversampling_training_only": "oversampling" not in flags,
+            "trace_clean": not flags,
+            "runtime_s": perf_counter() - started,
+        }
 
     def evaluate(self, edits):
-        """Evaluate one repair against the original pipeline on every paired split."""
-        # The flags are ordered as feature selection first, oversampling second.
+        #Evaluate one repair against the original pipeline on every paired split
+        #the flags are ordered as feature selection first, oversampling second
         restrict_selector, restrict_oversampling = edits
         if any(
             flag not in (False, True)
@@ -85,14 +67,14 @@ class CaseEvaluator:
 
         #normalize search candidates that use 0 and 1 to boolean flags, and compare candidate and its cached original on same split
         edits = (bool(restrict_selector), bool(restrict_oversampling))
-        per_seed = {}
+        per_seed={}
         for seed, partitions in self._partitions_by_seed.items():
             per_seed[seed] = self._evaluate_split(seed, partitions, edits)
         #average the paired score changes, check row traces, apply acceptance rules and record why a candidate was rejected
-        summary = self._summarize_splits(per_seed)
+        summary=self._summarize_splits(per_seed)
         status, rejection_reasons = self._check_acceptance(summary)
         # A cached original contributes zero candidate runtime.
-        runtime_s = sum(
+        runtime_s=sum(
             split["candidate_runtime_s"] for split in per_seed.values()
         )
         #keep both the per-seed details and the summary used to rank candidates
