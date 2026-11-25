@@ -1,4 +1,5 @@
 pandas
 numpy
 kagglehub
-sklearn
+scikit-learn
+imbalanced-learn

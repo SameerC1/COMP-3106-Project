@@ -1,0 +1,7 @@
+{
+  "split_seeds": [42, 43, 44],
+  "gap_tolerance_pp": 0.0,
+  "search_seed": 42,
+  "candidate_budget": 4,
+  "ga_options": {}
+}
