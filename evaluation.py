@@ -1,6 +1,7 @@
 #comparing repair candidates on paired development splits
 from repair_rules import detect_leaks
 from math import isfinite
+from numbers import Real
 from statistics import mean
 from time import perf_counter
 
@@ -16,12 +17,24 @@ class CaseEvaluator:
     Pass a mapping from split seed to the development partitions for one
     dataset. The original fit is reused as the reference for every candidate.
     Use the same partitions throughout the lifetime of this evaluator.
+    Absolute mode compares gap magnitudes on each paired split. The improvement
+    tolerance is a minimum mean reduction measured in percentage points.
     """
 
-    def __init__(self, score_case, *, condition, partitions_by_seed):
+    def __init__(self, score_case, *, condition, partitions_by_seed,
+                 gap_mode="signed", gap_improvement_tolerance_pp=0.0):
         if not partitions_by_seed:
             raise ValueError("Supply at least one development split.")
+        if gap_mode not in ("signed", "absolute"):
+            raise ValueError("gap_mode must be 'signed' or 'absolute'.")
+        if (isinstance(gap_improvement_tolerance_pp, bool)
+                or not isinstance(gap_improvement_tolerance_pp, Real)
+                or not isfinite(gap_improvement_tolerance_pp)
+                or gap_improvement_tolerance_pp < 0):
+            raise ValueError("Gap improvement tolerance must be finite and nonnegative.")
 
+        self.gap_mode = gap_mode
+        self.gap_improvement_tolerance_pp = gap_improvement_tolerance_pp
         self._score_case=score_case
         self._condition=condition
         self._partitions_by_seed=dict(partitions_by_seed)
@@ -82,6 +95,8 @@ class CaseEvaluator:
             "edits": edits,
             "per_seed": per_seed,
             **summary,
+            "gap_mode": self.gap_mode,
+            "gap_improvement_tolerance_pp": self.gap_improvement_tolerance_pp,
             "accepted": status == "accepted",
             "status": status,
             "rejection_reasons": rejection_reasons,
@@ -95,6 +110,10 @@ class CaseEvaluator:
         candidate=original if edits == NO_EDITS else self._fit_and_audit(partitions, edits)
         original_metrics=original["metrics"]
         candidate_metrics=candidate["metrics"]
+        original_gap = original_metrics["gap_pp"]
+        candidate_gap = candidate_metrics["gap_pp"]
+        if self.gap_mode == "absolute":
+            original_gap, candidate_gap = abs(original_gap), abs(candidate_gap)
         holdout_change_pp=100*(candidate_metrics["holdout_balanced_accuracy"]-original_metrics["holdout_balanced_accuracy"])
         return {
             "original_metrics": original_metrics.copy(),
@@ -103,7 +122,8 @@ class CaseEvaluator:
             "selector_training_only": candidate["selector_training_only"],
             "oversampling_training_only": candidate["oversampling_training_only"],
             "trace_clean": candidate["trace_clean"],
-            "gap_reduction_pp": original_metrics["gap_pp"] - candidate_metrics["gap_pp"],
+            "structurally_clean": candidate["trace_clean"],
+            "gap_reduction_pp": original_gap - candidate_gap,
             "holdout_change_pp": holdout_change_pp,
             "original_runtime_s": original["runtime_s"],
             "candidate_runtime_s": 0.0 if edits == NO_EDITS else candidate["runtime_s"],
@@ -115,11 +135,13 @@ class CaseEvaluator:
         measurements = per_seed.values()
         #actual edit flags come from the same benchmark condition on every split
         edit_count = next(iter(measurements))["candidate_metrics"]["edit_count"]
+        structurally_clean = all(split["structurally_clean"] for split in measurements)
         return {
             "mean_gap_reduction_pp": mean(split["gap_reduction_pp"] for split in measurements),
             "mean_holdout_change_pp": mean(split["holdout_change_pp"] for split in measurements),
             "edit_count": edit_count,
-            "trace_clean": all(split["trace_clean"] for split in measurements),
+            "structurally_clean": structurally_clean,
+            "trace_clean": structurally_clean,  # Existing search callbacks use this name.
         }
 
     def _check_acceptance(self, summary):
@@ -128,9 +150,10 @@ class CaseEvaluator:
             return "original_clean", ()
 
         rejection_reasons = []
-        if not summary["trace_clean"]:
+        if not summary["structurally_clean"]:
             rejection_reasons.append("leak_remains")
-        if summary["mean_gap_reduction_pp"] <= ROUNDING_TOLERANCE_PP:
+        minimum_reduction = self.gap_improvement_tolerance_pp + ROUNDING_TOLERANCE_PP
+        if summary["mean_gap_reduction_pp"] <= minimum_reduction:
             rejection_reasons.append("no_gap_improvement")
         if summary["mean_holdout_change_pp"] < -MAX_HOLDOUT_LOSS_PP - ROUNDING_TOLERANCE_PP:
             rejection_reasons.append("holdout_loss_exceeds_limit")

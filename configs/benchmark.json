@@ -1,5 +1,8 @@
 {
   "split_seeds": [42, 43, 44],
+  "report_repair_outcomes": true,
+  "gap_mode": "signed",
+  "gap_improvement_tolerance_pp": 0.0,
   "gap_tolerance_pp": 0.0,
   "search_seed": 42,
   "candidate_budget": 4,

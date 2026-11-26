@@ -31,9 +31,10 @@ RESULTS_DIR=Path(__file__).resolve().parent / "results"
 CONFIG_PATH=RESULTS_DIR.parent / "configs" / "benchmark.json"
 SEARCH_METHOD_NAMES=("exhaustive", "random_search", "ga")
 SEARCH_RESULT_FIELDS=(
-    "edits", "accepted", "status", "trace_clean", "edit_count",
+    "edits", "accepted", "status", "trace_clean", "structurally_clean", "edit_count",
     "mean_gap_reduction_pp", "mean_holdout_change_pp",
 )
+OUTCOME_FIELDS=("structurally_clean", "accepted", "gap_mode", "gap_improvement_tolerance_pp")
 
 
 def load_partitions(dataset):
@@ -140,6 +141,21 @@ def source_trace(run, partitions, fitted):
         })
 
 
+def _configured_evaluator(condition, partitions_by_seed, config):
+    return CaseEvaluator(
+        evaluate_case, condition=condition, partitions_by_seed=partitions_by_seed,
+        gap_mode=config.get("gap_mode", "signed"),
+        gap_improvement_tolerance_pp=config.get("gap_improvement_tolerance_pp", 0.0),
+    )
+
+
+def _report_repair_outcomes(config):
+    enabled = config.get("report_repair_outcomes", False)
+    if not isinstance(enabled, bool):
+        raise ValueError("report_repair_outcomes must be true or false.")
+    return enabled
+
+
 def _candidate_rows(run, original, proposals, flags_by_seed, gap_tolerance_pp):
     #pick the best qualifying candidate or keep the original pipeline
     chosen=select_best_candidate(proposals.values(), gap_tolerance_pp=gap_tolerance_pp)
@@ -194,6 +210,8 @@ def _candidate_rows(run, original, proposals, flags_by_seed, gap_tolerance_pp):
                 "mean_holdout_change_pp": candidate["mean_holdout_change_pp"],
                 "candidate_runtime_s": split["candidate_runtime_s"],
                 **split["candidate_metrics"],
+                **{field: candidate[field] for field in OUTCOME_FIELDS},
+                "split_structurally_clean": split["structurally_clean"],
             }
 
 
@@ -225,9 +243,7 @@ def _search_proposals(search, evaluator, original, *, seed, budget, gap_toleranc
 
 def _compare_case(dataset, condition, partitions_by_seed, config, search_methods):
     #Share an evaluator and the same original fits across all methods for this case.
-    evaluator=CaseEvaluator(
-        evaluate_case, condition=condition, partitions_by_seed=partitions_by_seed,
-    )
+    evaluator = _configured_evaluator(condition, partitions_by_seed, config)
     original=evaluator.evaluate(NO_EDITS)
     case={"dataset": dataset, "condition": condition}
     gap_tolerance=config["gap_tolerance_pp"]
@@ -274,6 +290,28 @@ def _compare_case(dataset, condition, partitions_by_seed, config, search_methods
         yield from _candidate_rows(run, original, proposals, flags_by_seed, gap_tolerance)
 
 
+def _method_summary(rows):
+    """Report clean candidates found even when selection falls back to the original."""
+    keys = ["dataset", "condition", "method"]
+    if "search_seed" in rows:
+        keys.append("search_seed")
+    # Methods without proposals evaluate only the original pipeline.
+    considered = rows["proposed"] | rows["distinct_candidates"].eq(0)
+    outcomes = rows.assign(
+        selected_structurally_clean=rows["selected"] & rows["structurally_clean"],
+        structurally_clean=considered & rows["structurally_clean"],
+    )
+    return outcomes.groupby(keys, as_index=False, sort=False, dropna=False).agg(
+        structurally_clean=("structurally_clean", "any"),
+        accepted=("accepted", "any"),
+        selected_structurally_clean=("selected_structurally_clean", "any"),
+        selection_status=("selection_status", "first"),
+        distinct_candidates=("distinct_candidates", "first"),
+        gap_mode=("gap_mode", "first"),
+        gap_improvement_tolerance_pp=("gap_improvement_tolerance_pp", "first"),
+    )
+
+
 def run_comparison(*, mode, config, datasets=None, search_methods=None, output_dir=None):
     """Write per-candidate and per-seed comparisons with each method's selection."""
     #Pick datasets and split seeds for the selected mode.
@@ -287,6 +325,7 @@ def run_comparison(*, mode, config, datasets=None, search_methods=None, output_d
 
     #Validate the selection tolerance and optional search budget before fitting.
     config={"gap_tolerance_pp": 0.0, "search_seed": 42, "candidate_budget": 4, **config}
+    report_outcomes = _report_repair_outcomes(config)
     tolerance=config["gap_tolerance_pp"]
     if not isfinite(tolerance) or tolerance < 0:
         raise ValueError("Gap tie tolerance must be finite and nonnegative.")
@@ -316,32 +355,42 @@ def run_comparison(*, mode, config, datasets=None, search_methods=None, output_d
     #Finish writing the CSV before replacing the file at its final path.
     with TemporaryDirectory(dir=output_dir) as temp_dir:
         staged=Path(temp_dir) / output_path.name
-        pd.DataFrame(rows).to_csv(staged, index=False)
+        results = pd.DataFrame(rows)
+        if report_outcomes:
+            staged_summary = staged.with_name(staged.stem + "_summary.csv")
+            _method_summary(results).to_csv(staged_summary, index=False)
+        else:
+            results = results.drop(columns=[*OUTCOME_FIELDS, "split_structurally_clean"])
+        results.to_csv(staged, index=False)
         staged.replace(output_path)
+        if report_outcomes:
+            staged_summary.replace(output_dir / staged_summary.name)
     return output_path
 
 
-def main(*, output_dir=None):
+def main(*, output_dir=None, config=None):
     #Collect score and trace rows for the original pipelines and manual repairs.
+    config = {} if config is None else config
+    report_outcomes = _report_repair_outcomes(config)
     summaries=[]
     traces=[]
     for dataset in DATASETS:
         partitions=load_partitions(dataset)
         for condition, leaks in CASES.items():
+            evaluator = _configured_evaluator(condition, {DEFAULT_SPLIT_SEED: partitions}, config)
             variants=[("original", False, False)]
             if any(leaks):
                 variants.append(("manual_repair", *leaks))
 
             for method, restrict_selector, restrict_oversampling in variants:
                 run={"dataset": dataset, "condition": condition, "method": method}
-                metrics, fitted=evaluate_case(
-                    partitions,
-                    condition,
-                    restrict_selector=restrict_selector,
-                    restrict_oversampling=restrict_oversampling,
-                )
-                summaries.append({**run, "split_file": f"splits/{dataset}.csv", **metrics})
-                traces.extend(source_trace(run, partitions, fitted))
+                candidate = evaluator.evaluate((restrict_selector, restrict_oversampling))
+                split = candidate["per_seed"][DEFAULT_SPLIT_SEED]
+                summary = {**run, "split_file": f"splits/{dataset}.csv", **split["candidate_metrics"]}
+                if report_outcomes:
+                    summary.update({field: candidate[field] for field in OUTCOME_FIELDS})
+                summaries.append(summary)
+                traces.extend(source_trace(run, partitions, split["candidate_fit"]))
 
     results=pd.DataFrame(summaries)
     output_dir=RESULTS_DIR if output_dir is None else Path(output_dir)
@@ -363,6 +412,7 @@ def main(*, output_dir=None):
         "dataset", "condition", "method", "internal_balanced_accuracy",
         "holdout_balanced_accuracy", "gap_pp", "selector_internal_rows",
         "classifier_internal_copies",
+        *(["structurally_clean", "accepted"] if report_outcomes else []),
     ]].rename(columns={
         "internal_balanced_accuracy": "internal",
         "holdout_balanced_accuracy": "holdout",
@@ -385,11 +435,12 @@ def cli(argv=None):
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--with-search", action="store_true", help="Include the three repair_search methods.")
     args=parser.parse_args(argv)
+    config=json.loads(args.config.read_text(encoding="utf-8"))
     if args.mode=="baseline":
-        main(output_dir=args.output_dir)
+        main(output_dir=args.output_dir, config=config)
         return
 
-    #Load optional search methods only when the caller requests them.
+    #load optional search methods only when the caller requests them
     search_methods={}
     if args.with_search:
         try:
@@ -405,13 +456,14 @@ def cli(argv=None):
             parser.error(f"repair_search.SEARCH_METHODS needs callables for {', '.join(missing)}.")
         search_methods={name: registry[name] for name in SEARCH_METHOD_NAMES}
 
-    #Run the pilot or benchmark using the settings from the config file.
-    config=json.loads(args.config.read_text(encoding="utf-8"))
+    #run the pilot or benchmark using the settings from the config file
     output_path=run_comparison(
         mode=args.mode, config=config, datasets=args.datasets,
         search_methods=search_methods, output_dir=args.output_dir,
     )
     print(f"Saved candidate scores and selections to {output_path}")
+    if _report_repair_outcomes(config):
+        print(f"Saved method outcomes to {output_path.with_name(output_path.stem + '_summary.csv')}")
 
 
 if __name__=="__main__":
