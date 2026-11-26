@@ -1,4 +1,4 @@
-"""Run the foundation benchmark or compare repair methods on development splits."""
+#Run the foundation benchmark or compare repair methods on development splits
 
 import json
 from argparse import ArgumentParser
@@ -216,39 +216,39 @@ def _candidate_rows(run, original, proposals, flags_by_seed, gap_tolerance_pp):
 
 
 def _search_proposals(search, evaluator, original, *, seed, budget, gap_tolerance_pp, options):
-    #Keep a cache of the edit pairs scored by this search method.
+    #Keep a cache of the edit pairs scored by this search method
     proposals={}
 
     def score(edits):
-        #Normalize 0/1 and Boolean flags to the same keys for the cache.
+        #Normalize 0/1 and Boolean flags to the same keys for the cache
         edits=tuple(edits)
         if len(edits)!=2 or any(flag not in (False, True) for flag in edits):
             raise ValueError("Search candidates must contain two binary edit flags.")
         edits=tuple(map(bool, edits))
 
-        #Count each distinct proposal once and reuse the original score for no edits.
+        #Count each distinct proposal once and reuse the original score for no edits
         if edits not in proposals:
             if len(proposals)==budget:
                 raise ValueError(f"Search exceeded its budget of {budget} distinct candidates.")
             proposals[edits]=original if edits==NO_EDITS else evaluator.evaluate(edits)
 
-        #Return the ranking fields to the search and keep detailed results for the CSV.
+        #Return the ranking fields to the search and keep detailed results for the CSV
         result=proposals[edits]
         return {key: result[key] for key in SEARCH_RESULT_FIELDS}
 
-    #Run the search through the callback to collect every proposal it scores.
+    #Run the search through the callback to collect every proposal it scores
     search(score, seed=seed, budget=budget, gap_tolerance_pp=gap_tolerance_pp, **options)
     return proposals
 
 
 def _compare_case(dataset, condition, partitions_by_seed, config, search_methods):
-    #Share an evaluator and the same original fits across all methods for this case.
+    #Share an evaluator and the same original fits across all methods for this case
     evaluator = _configured_evaluator(condition, partitions_by_seed, config)
     original=evaluator.evaluate(NO_EDITS)
     case={"dataset": dataset, "condition": condition}
     gap_tolerance=config["gap_tolerance_pp"]
 
-    #Propose one rule-based repair covering every stage flagged on any split.
+    #Propose one rule-based repair covering every stage flagged on any split
     started=perf_counter()
     flags_by_seed={
         seed: detect_leaks(evaluator.original_fit(seed), partitions["train"][0].index)
@@ -291,11 +291,11 @@ def _compare_case(dataset, condition, partitions_by_seed, config, search_methods
 
 
 def _method_summary(rows):
-    """Report clean candidates found even when selection falls back to the original."""
+    #report clean candidates found even when selection falls back to the original
     keys = ["dataset", "condition", "method"]
     if "search_seed" in rows:
         keys.append("search_seed")
-    # Methods without proposals evaluate only the original pipeline.
+    #Methods without proposals evaluate only the original pipeline
     considered = rows["proposed"] | rows["distinct_candidates"].eq(0)
     outcomes = rows.assign(
         selected_structurally_clean=rows["selected"] & rows["structurally_clean"],
@@ -313,8 +313,8 @@ def _method_summary(rows):
 
 
 def run_comparison(*, mode, config, datasets=None, search_methods=None, output_dir=None):
-    """Write per-candidate and per-seed comparisons with each method's selection."""
-    #Pick datasets and split seeds for the selected mode.
+    #write per-candidate and per-seed comparisons with each method's selection
+    #Pick datasets and split seeds for the selected mode
     if mode not in ("pilot", "benchmark"):
         raise ValueError("Choose pilot or benchmark mode.")
     default_datasets=("wdbc",) if mode=="pilot" else tuple(DATASETS)
