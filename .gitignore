@@ -1,0 +1,11 @@
+
+# Python generated files
+__pycache__/
+*.pyc
+.venv/
+
+# macOS generated files
+.DS_Store
+
+# Generated experiment results
+results/

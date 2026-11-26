@@ -1,5 +1,6 @@
 """Create and reuse the saved partitions for WDBC and Spambase."""
 
+from typing import Iterable
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -13,6 +14,7 @@ PARTITIONS=("train", "internal_val", "holdout_val", "final_test")
 SPLITS_DIR=Path(__file__).resolve().parent / "splits"
 DEFAULT_SPLIT_SEED = 42
 FINAL_TEST_SEED = 42
+DEFAULT_DEVELOPMENT_SEEDS = (42, 43, 44)
 
 
 def _feature_groups(X, y, row_ids):
