@@ -1,4 +1,4 @@
-#Load local WDBC and Spambase CSV files for leakage benchmark
+#load local wdbc and spambase data
 from pathlib import Path
 import pandas as pd
 
@@ -9,20 +9,20 @@ SPAMBASE_CSV=DATA_DIR/"spambase"/"spambase_updated.csv"
 
 
 def load_wdbc(csv_path=WDBC_CSV):
-    #return features, diagnosis labels (B/M), and original record IDs
+    #return features, labels and original ids
     data=pd.read_csv(csv_path)
     y=data["diagnosis"]
     row_ids=data["id"].rename("row_id")
 
     X=data.drop(columns=["id", "diagnosis"])
-    #the supplied Kaggle CSV has an empty trailing export column
+    #drop the empty export column
     if "Unnamed: 32" in X.columns and X["Unnamed: 32"].isna().all():
         X=X.drop(columns="Unnamed: 32")
     return X, y, row_ids
 
 
 def load_spambase(csv_path=SPAMBASE_CSV):
-    #return features, spam labels (0/1), and zero-based CSV row positions
+    #use zero-based row positions as ids
     data=pd.read_csv(csv_path)
     X=data.drop(columns="spam")
     y=data["spam"]
