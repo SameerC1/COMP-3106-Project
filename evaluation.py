@@ -1,187 +1,185 @@
-#comparing repair candidates on paired development splits
-from repair_rules import detect_leaks
+#compare repair candidates on paired development splits
 from math import isfinite
 from numbers import Real
 from statistics import mean
 from time import perf_counter
 
+import pandas as pd
 
-MAX_HOLDOUT_LOSS_PP = 2.0
-ROUNDING_TOLERANCE_PP = 1e-9
-NO_EDITS = (False, False)
+from pipelines import REPAIR_GENES
+from repair_rules import detect_leaks
+
+
+MAX_HOLDOUT_LOSS_PP=2.0
+ROUNDING_TOLERANCE_PP=1e-9
+NO_EDITS=(False, False)
+GAP_MODES=("structural_holdout", "signed", "absolute")
+LEGACY_MODES=("signed", "absolute")
 
 
 class CaseEvaluator:
-    """Score one benchmark condition using the caller's evaluate_case function.
+    """Score one benchmark condition with the caller's evaluate_case.
 
-    Pass a mapping from split seed to the development partitions for one
-    dataset. The original fit is reused as the reference for every candidate.
-    Use the same partitions throughout the lifetime of this evaluator.
-    Absolute mode compares gap magnitudes on each paired split. The improvement
-    tolerance is a minimum mean reduction measured in percentage points.
+    structural_holdout (default): accept if every split is leak free and
+    mean holdout loss is at most 2 pp. Gap reduction uses absolute gaps and
+    only ranks candidates. signed/absolute: legacy pilot rules, which also
+    require the mean gap reduction to beat gap_improvement_tolerance_pp.
+    gene_count is 2 (selector, oversampling) or 4 (adds duplicates, scaler).
     """
 
     def __init__(self, score_case, *, condition, partitions_by_seed,
-                 gap_mode="signed", gap_improvement_tolerance_pp=0.0):
+                 gap_mode="structural_holdout", gap_improvement_tolerance_pp=0.0,
+                 gene_count=2):
+        tol=gap_improvement_tolerance_pp
         if not partitions_by_seed:
             raise ValueError("Supply at least one development split.")
-        if gap_mode not in ("signed", "absolute"):
-            raise ValueError("gap_mode must be 'signed' or 'absolute'.")
-        if (isinstance(gap_improvement_tolerance_pp, bool)
-                or not isinstance(gap_improvement_tolerance_pp, Real)
-                or not isfinite(gap_improvement_tolerance_pp)
-                or gap_improvement_tolerance_pp < 0):
+        if gap_mode not in GAP_MODES:
+            raise ValueError(f"gap_mode must be one of {GAP_MODES}.")
+        if isinstance(tol, bool) or not isinstance(tol, Real) or not isfinite(tol) or tol < 0:
             raise ValueError("Gap improvement tolerance must be finite and nonnegative.")
+        if isinstance(gene_count, bool) or gene_count not in (2, 4):
+            raise ValueError("gene_count must be 2 or 4.")
 
-        self.gap_mode = gap_mode
-        self.gap_improvement_tolerance_pp = gap_improvement_tolerance_pp
-        self._score_case=score_case
-        self._condition=condition
-        self._partitions_by_seed=dict(partitions_by_seed)
-        self._originals={
-            seed:self._fit_and_audit(partitions, NO_EDITS)
-            for seed, partitions in self._partitions_by_seed.items()
-        }
-        self.original_clean = all(run["trace_clean"] for run in self._originals.values())
+        self.gap_mode=gap_mode
+        self.gap_improvement_tolerance_pp=tol
+        self.gene_count=gene_count
+        self.zero=(False,) * gene_count
+        self._score=score_case
+        self._cond=condition
+        self._parts=dict(partitions_by_seed)
+        self._orig={s: self._fit(p, self.zero) for s, p in self._parts.items()}
+        self.original_clean=all(r["trace_clean"] for r in self._orig.values())
 
-    #return unrepaired fit so the checker can inspect its row IDs
-    def original_fit(self, split_seed):
-        return self._originals[split_seed]["fitted"]
+    @property
+    def legacy(self):
+        #the runner applies its gap tie range only in legacy modes
+        return self.gap_mode in LEGACY_MODES
 
+    def original_fit(self, seed):
+        return self._orig[seed]["fitted"]
 
-    def _fit_and_audit(self, partitions, edits):
-        restrict_selector, restrict_oversampling = edits
-        started = perf_counter()
-        metrics, fitted = self._score_case(
-            partitions,
-            self._condition,
-            restrict_selector=restrict_selector,
-            restrict_oversampling=restrict_oversampling,
-        )
-        flags=detect_leaks(fitted, partitions["train"][0].index)
+    def original_flags(self, seed):
+        return set(self._orig[seed]["flags"])
+
+    def _flags(self, fit, parts):
+        if self.gene_count==2:
+            return set(detect_leaks(fit, parts["train"][0].index))
+        #four genes: audit against the effective training rows
+        train=pd.Index(fit.train_ids)
+        flags=set(detect_leaks(fit, train))
+        if len(fit.duplicate_overlap_ids):
+            flags.add("duplicates")
+        if fit.scaler is not None:
+            ids=fit.scaler_fit_ids
+            ok=(ids is not None and pd.Index(ids).is_unique
+                  and len(ids)==len(train) and pd.Index(ids).isin(train).all())
+            if not ok:
+                flags.add("scaler")
+        return flags
+
+    def _fit(self, parts, edits):
+        t0=perf_counter()
+        metrics, fit=self._score(parts, self._cond, **dict(zip(REPAIR_GENES, edits)))
+        flags=self._flags(fit, parts)
         return {
-            "metrics": metrics,
-            "fitted": fitted,
+            "metrics": self._count_edits(metrics, edits),
+            "fitted": fit,
+            "flags": flags,
             "selector_training_only": "selector" not in flags,
             "oversampling_training_only": "oversampling" not in flags,
             "trace_clean": not flags,
-            "runtime_s": perf_counter() - started,
+            "runtime_s": perf_counter() - t0,
         }
 
-    def evaluate(self, edits):
-        #Evaluate one repair against the original pipeline on every paired split
-        #the flags are ordered as feature selection first, oversampling second
-        restrict_selector, restrict_oversampling = edits
-        if any(
-            flag not in (False, True)
-            for flag in (restrict_selector, restrict_oversampling)
-        ):
-            raise ValueError("The two repair flags must be booleans or binary values.")
+    def _count_edits(self, metrics, edits):
+        #agreed rule counts every enabled gene
+        #legacy modes keep the old count of edits that change the pipeline
+        m=dict(metrics)
+        if self.legacy:
+            m["edit_count"]=m.get("legacy_edit_count", m.get("edit_count", sum(edits)))
+        else:
+            m["edit_count"]=sum(edits)
+        return m
 
-        #normalize search candidates that use 0 and 1 to boolean flags, and compare candidate and its cached original on same split
-        edits = (bool(restrict_selector), bool(restrict_oversampling))
-        per_seed={}
-        for seed, partitions in self._partitions_by_seed.items():
-            per_seed[seed] = self._evaluate_split(seed, partitions, edits)
-        #average the paired score changes, check row traces, apply acceptance rules and record why a candidate was rejected
-        summary=self._summarize_splits(per_seed)
-        status, rejection_reasons = self._check_acceptance(summary)
-        # A cached original contributes zero candidate runtime.
-        runtime_s=sum(
-            split["candidate_runtime_s"] for split in per_seed.values()
-        )
-        #keep both the per-seed details and the summary used to rank candidates
+    def evaluate(self, edits):
+        #genes follow pipelines.REPAIR_GENES order, 0/1 allowed
+        edits=tuple(edits)
+        if len(edits)!=self.gene_count or any(b not in (False, True) for b in edits):
+            raise ValueError(f"Expected {self.gene_count} binary repair genes.")
+        edits=tuple(map(bool, edits))
+        per_seed={s: self._split(s, p, edits) for s, p in self._parts.items()}
+        summary=self._summarize(per_seed)
+        status, reasons=self._accept(summary)
         return {
             "edits": edits,
             "per_seed": per_seed,
             **summary,
             "gap_mode": self.gap_mode,
             "gap_improvement_tolerance_pp": self.gap_improvement_tolerance_pp,
-            "accepted": status == "accepted",
+            "accepted": status=="accepted",
             "status": status,
-            "rejection_reasons": rejection_reasons,
-            "runtime_s": runtime_s,
+            "rejection_reasons": reasons,
+            "runtime_s": sum(sp["candidate_runtime_s"] for sp in per_seed.values()),
         }
 
-    
-    def _evaluate_split(self, seed, partitions, edits):
-        #compare one candidate with its original fit on the same split
-        original=self._originals[seed]
-        candidate=original if edits == NO_EDITS else self._fit_and_audit(partitions, edits)
-        original_metrics=original["metrics"]
-        candidate_metrics=candidate["metrics"]
-        original_gap = original_metrics["gap_pp"]
-        candidate_gap = candidate_metrics["gap_pp"]
-        if self.gap_mode == "absolute":
-            original_gap, candidate_gap = abs(original_gap), abs(candidate_gap)
-        holdout_change_pp=100*(candidate_metrics["holdout_balanced_accuracy"]-original_metrics["holdout_balanced_accuracy"])
+    def _split(self, seed, parts, edits):
+        #compare a candidate with its cached original on the same split
+        orig=self._orig[seed]
+        is_orig=edits==self.zero
+        cand=orig if is_orig else self._fit(parts, edits)
+        om, cm=orig["metrics"], cand["metrics"]
+        og, cg=om["gap_pp"], cm["gap_pp"]
+        if self.gap_mode!="signed":
+            og, cg=abs(og), abs(cg)
         return {
-            "original_metrics": original_metrics.copy(),
-            "candidate_metrics": candidate_metrics.copy(),
-            "candidate_fit": candidate["fitted"],
-            "selector_training_only": candidate["selector_training_only"],
-            "oversampling_training_only": candidate["oversampling_training_only"],
-            "trace_clean": candidate["trace_clean"],
-            "structurally_clean": candidate["trace_clean"],
-            "gap_reduction_pp": original_gap - candidate_gap,
-            "holdout_change_pp": holdout_change_pp,
-            "original_runtime_s": original["runtime_s"],
-            "candidate_runtime_s": 0.0 if edits == NO_EDITS else candidate["runtime_s"],
+            "original_metrics": om.copy(),
+            "candidate_metrics": cm.copy(),
+            "candidate_fit": cand["fitted"],
+            "flags": set(cand["flags"]),
+            "selector_training_only": cand["selector_training_only"],
+            "oversampling_training_only": cand["oversampling_training_only"],
+            "trace_clean": cand["trace_clean"],
+            "structurally_clean": cand["trace_clean"],
+            "gap_reduction_pp": og - cg,
+            "holdout_change_pp": 100*(cm["holdout_balanced_accuracy"]-om["holdout_balanced_accuracy"]),
+            "original_runtime_s": orig["runtime_s"],
+            "candidate_runtime_s": 0.0 if is_orig else cand["runtime_s"],
         }
 
     @staticmethod
-    def _summarize_splits(per_seed):
-        #compute paired means, actual edit count, and trace result
-        measurements = per_seed.values()
-        #actual edit flags come from the same benchmark condition on every split
-        edit_count = next(iter(measurements))["candidate_metrics"]["edit_count"]
-        structurally_clean = all(split["structurally_clean"] for split in measurements)
+    def _summarize(per_seed):
+        splits=list(per_seed.values())
+        clean=all(sp["structurally_clean"] for sp in splits)
         return {
-            "mean_gap_reduction_pp": mean(split["gap_reduction_pp"] for split in measurements),
-            "mean_holdout_change_pp": mean(split["holdout_change_pp"] for split in measurements),
-            "edit_count": edit_count,
-            "structurally_clean": structurally_clean,
-            "trace_clean": structurally_clean,  # Existing search callbacks use this name.
+            "mean_gap_reduction_pp": mean(sp["gap_reduction_pp"] for sp in splits),
+            "mean_holdout_change_pp": mean(sp["holdout_change_pp"] for sp in splits),
+            "edit_count": splits[0]["candidate_metrics"]["edit_count"],
+            "structurally_clean": clean,
+            "trace_clean": clean,  #search callbacks use this name
         }
 
-    def _check_acceptance(self, summary):
+    def _accept(self, summary):
         """Return the repair status and any rejection reasons."""
         if self.original_clean:
             return "original_clean", ()
-
-        rejection_reasons = []
+        reasons=[]
         if not summary["structurally_clean"]:
-            rejection_reasons.append("leak_remains")
-        minimum_reduction = self.gap_improvement_tolerance_pp + ROUNDING_TOLERANCE_PP
-        if summary["mean_gap_reduction_pp"] <= minimum_reduction:
-            rejection_reasons.append("no_gap_improvement")
+            reasons.append("leak_remains")
+        if self.legacy and summary["mean_gap_reduction_pp"] <= (
+                self.gap_improvement_tolerance_pp + ROUNDING_TOLERANCE_PP):
+            reasons.append("no_gap_improvement")
         if summary["mean_holdout_change_pp"] < -MAX_HOLDOUT_LOSS_PP - ROUNDING_TOLERANCE_PP:
-            rejection_reasons.append("holdout_loss_exceeds_limit")
-        status = "rejected" if rejection_reasons else "accepted"
-        return status, tuple(rejection_reasons)
+            reasons.append("holdout_loss_exceeds_limit")
+        return ("rejected" if reasons else "accepted"), tuple(reasons)
 
 
 def select_best_candidate(results, *, gap_tolerance_pp=0.0):
     """Choose an accepted repair, preferring fewer edits inside the gap tie range."""
     if not isfinite(gap_tolerance_pp) or gap_tolerance_pp < 0:
         raise ValueError("The gap tie tolerance must be finite and nonnegative.")
-
-    accepted=[result for result in results if result["accepted"]]
-    if not accepted:
+    ok=[r for r in results if r["accepted"]]
+    if not ok:
         return None
-
-    best_gap=max(result["mean_gap_reduction_pp"] for result in accepted)
-    tie_range=gap_tolerance_pp + ROUNDING_TOLERANCE_PP
-    tied=[
-        result for result in accepted
-        if best_gap - result["mean_gap_reduction_pp"] <= tie_range
-    ]
-    best_candidate = min(
-        tied,
-        key=lambda result: (
-            result["edit_count"],
-            -result["mean_gap_reduction_pp"],
-            result["edits"],
-        ),
-    )
-    return best_candidate
+    best=max(r["mean_gap_reduction_pp"] for r in ok)
+    tied=[r for r in ok if best - r["mean_gap_reduction_pp"] <= gap_tolerance_pp + ROUNDING_TOLERANCE_PP]
+    return min(tied, key=lambda r: (r["edit_count"], -r["mean_gap_reduction_pp"], r["edits"]))
