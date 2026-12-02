@@ -4,3 +4,4 @@ kagglehub
 scikit-learn
 imbalanced-learn
 matplotlib
+pytest
