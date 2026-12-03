@@ -1,0 +1,23 @@
+
+{
+  "split_seeds": [42, 43, 44],
+  "extra_conditions": [
+    "duplicate_row_leak",
+    "scaler_leak",
+    "duplicates_scaler_leak",
+    "all_leaks"
+  ],
+  "report_repair_outcomes": true,
+  "gap_mode": "structural_holdout",
+  "gap_improvement_tolerance_pp": 0.0,
+  "gap_tolerance_pp": 0.0,
+  "search_seed": 42,
+  "candidate_budget": 8,
+  "ga_options": {
+    "population_size": 4,
+    "mutation_rate": 0.25,
+    "crossover_rate": 0.8,
+    "elite_count": 1,
+    "tournament_size": 2
+}
+}
