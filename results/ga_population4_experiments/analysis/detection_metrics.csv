@@ -1,0 +1,6 @@
+leakage_type,true_positives,false_positives,true_negatives,false_negatives,precision,recall,f1_score
+selector,30,0,50,0,1.0,1.0,1.0
+oversampling,30,0,50,0,1.0,1.0,1.0
+duplicates,30,0,50,0,1.0,1.0,1.0
+scaler,30,0,50,0,1.0,1.0,1.0
+overall_micro,120,0,200,0,1.0,1.0,1.0
