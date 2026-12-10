@@ -294,7 +294,7 @@ def _propose(search, evaluator, original, *, seed, budget, gap_tolerance_pp, opt
         return {key: result[key] for key in SEARCH_RESULT_FIELDS}
 
     #collect proposals through the scoring callback
-    search(score, seed=seed, budget=budget, gap_tolerance_pp=gap_tolerance_pp, **options)
+    search(score, seed=seed, budget=budget, gap_tolerance_pp=gap_tolerance_pp, gene_count=evaluator.gene_count, **options)
     return proposals
 
 
@@ -310,9 +310,7 @@ def _compare_case(dataset, condition, partitions_by_seed, config, search_methods
     started=perf_counter()
     flags_by_seed={seed: ev.original_flags(seed) for seed in partitions_by_seed}
     flags=set().union(*flags_by_seed.values())
-    edits=repair_edits(flags)[:2]
-    if len(ev.zero)==4:
-        edits=(*edits, "duplicates" in flags, "scaler" in flags)
+    edits=repair_edits(flags, gene_count=ev.gene_count)
     rule_proposals={edits: ev.evaluate(edits)} if any(edits) else {}
     rule_time=perf_counter()-started
     orig_time=sum(split["original_runtime_s"] for split in original["per_seed"].values())
@@ -524,10 +522,6 @@ def cli(argv=None):
         missing=[name for name in SEARCH_METHOD_NAMES if not callable(registry.get(name))]
         if missing:
             parser.error(f"repair_search.SEARCH_METHODS needs callables for {', '.join(missing)}.")
-        space=getattr(repair_search, "SPACE", ())
-        if config.get("extra_conditions") and space and all(len(bits)==2 for bits in space):
-            parser.error("This repair_search module uses two genes. Four-gene search needs "
-                         "the expanded partner module. Run without --with-search for rule-based repairs.")
         methods={name: registry[name] for name in SEARCH_METHOD_NAMES}
 
     #run the requested mode with the saved config
