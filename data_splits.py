@@ -1,4 +1,4 @@
-"""Create and reuse the saved partitions for WDBC and Spambase."""
+#Create and reuse the saved partitions for WDBC and Spambase.#
 
 from typing import Iterable
 from argparse import ArgumentParser
@@ -64,12 +64,12 @@ def _group_folds(X, y, groups, n_splits, seed):
 
 
 def make_splits(X, y, row_ids, seed=DEFAULT_SPLIT_SEED, *, final_test_ids=None):
-    """Return assignments targeting 45% train, 15% internal, 20% holdout, 20% test.
+    #eturn assignments targeting 45% train, 15% internal, 20% holdout, 20% test.
 
-    Changing seed changes the development partitions. The final test partition
-    uses FINAL_TEST_SEED and stays fixed for the same input data and row order.
-    Pass final_test_ids to reuse the test rows from an existing split.
-    """
+    #Changing seed changes the development partitions. The final test partition
+    #uses FINAL_TEST_SEED and stays fixed for the same input data and row order
+    #Pass final_test_ids to reuse the test rows from an existing split
+
     #keep identical feature rows in the same split
     groups=_feature_groups(X, y, row_ids)
 
@@ -112,7 +112,7 @@ def make_splits(X, y, row_ids, seed=DEFAULT_SPLIT_SEED, *, final_test_ids=None):
 
 
 def load_splits(csv_path, X, y, row_ids):
-    """Read saved assignments and check them against the loaded dataset."""
+    #Read saved assignments and check them against the loaded dataset
     #rebuild groups to verify saved assignments
     assignments=pd.read_csv(csv_path)
     groups=_feature_groups(X, y, row_ids)
@@ -121,7 +121,7 @@ def load_splits(csv_path, X, y, row_ids):
 
 
 def get_partition(X, y, row_ids, assignments, partition):
-    """Return the features and labels for one partition, matched by row ID."""
+    #Return the features and labels for one partition, matched by row ID
     if partition not in PARTITIONS:
         raise ValueError(f"Choose a partition from {PARTITIONS}.")
 
@@ -131,14 +131,14 @@ def get_partition(X, y, row_ids, assignments, partition):
 
 
 def split_filename(dataset, seed):
-    """Keep the original filenames for the default development split."""
+    #Keep the original filenames for the default development split
     #suffix filenames for nondefault seeds
     suffix="" if seed==DEFAULT_SPLIT_SEED else f"_seed{seed}"
     return f"{dataset}{suffix}.csv"
 
 
 def main(seeds: Iterable[int]=DEFAULT_DEVELOPMENT_SEEDS) -> None:
-    """Create or reuse splits for the given development seeds and print the class counts."""
+    #Create or reuse splits for the given development seeds and print the class counts
     from dataset_loader import load_spambase, load_wdbc
 
     #reuse the requested seeds for both datasets
