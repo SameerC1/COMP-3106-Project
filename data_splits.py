@@ -64,7 +64,7 @@ def _group_folds(X, y, groups, n_splits, seed):
 
 
 def make_splits(X, y, row_ids, seed=DEFAULT_SPLIT_SEED, *, final_test_ids=None):
-    #eturn assignments targeting 45% train, 15% internal, 20% holdout, 20% test.
+    #return assignments targeting 45% train, 15% internal, 20% holdout, 20% test
 
     #Changing seed changes the development partitions. The final test partition
     #uses FINAL_TEST_SEED and stays fixed for the same input data and row order

@@ -18,14 +18,14 @@ LEGACY_MODES=("signed", "absolute")
 
 
 class CaseEvaluator:
-    """Score one benchmark condition with the caller's evaluate_case.
+    #Score one benchmark condition with the caller's evaluate_case.
 
-    structural_holdout (default): accept if every split is leak free and
-    mean holdout loss is at most 2 pp. Gap reduction uses absolute gaps and
-    only ranks candidates. signed/absolute: legacy pilot rules, which also
-    require the mean gap reduction to beat gap_improvement_tolerance_pp.
-    gene_count is 2 (selector, oversampling) or 4 (adds duplicates, scaler).
-    """
+    #structural_holdout (default): accept if every split is leak free and
+    #mean holdout loss is at most 2 pp. Gap reduction uses absolute gaps and
+    #only ranks candidates. signed/absolute: legacy pilot rules, which also
+    #require the mean gap reduction to beat gap_improvement_tolerance_pp.
+    #gene_count is 2 (selector, oversampling) or 4 (adds duplicates, scaler).
+
 
     def __init__(self, score_case, *, condition, partitions_by_seed,
                  gap_mode="structural_holdout", gap_improvement_tolerance_pp=0.0,
@@ -159,7 +159,7 @@ class CaseEvaluator:
         }
 
     def _accept(self, summary):
-        """Return the repair status and any rejection reasons."""
+        #return the repair status and any rejection reasons
         if self.original_clean:
             return "original_clean", ()
         reasons=[]
@@ -174,7 +174,7 @@ class CaseEvaluator:
 
 
 def select_best_candidate(results, *, gap_tolerance_pp=0.0):
-    """Choose an accepted repair, preferring fewer edits inside the gap tie range."""
+    #choose an accepted repair, preferring fewer edits inside the gap tie range
     if not isfinite(gap_tolerance_pp) or gap_tolerance_pp < 0:
         raise ValueError("The gap tie tolerance must be finite and nonnegative.")
     ok=[r for r in results if r["accepted"]]
