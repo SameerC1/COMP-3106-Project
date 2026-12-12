@@ -4,6 +4,11 @@ import pandas as pd
 
 
 def audit_sources(fitted, train_ids):
+    """Check which rows each traced step was fitted on.
+
+    A stage is clean when its recorded fit IDs are all training IDs and cover
+    the whole training partition. Returns one report dict per stage.
+    """
     train = pd.Index(train_ids)
 
     if train.empty or train.hasnans or not train.is_unique:
@@ -76,6 +81,7 @@ def audit_sources(fitted, train_ids):
 
 
 def detect_leaks(fitted, train_ids):
+    """Return the set of stage names that are not clean (the leakage flags)."""
     return {
         stage for stage, result in audit_sources(fitted, train_ids).items()
         if not result['clean']

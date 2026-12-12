@@ -1,11 +1,21 @@
+#Plot the analysis tables as figures in <experiment-dir>/analysis/figures/
+#Usage: python plot_results.py [--experiment-dir results/expanded_experiments]
 
+from argparse import ArgumentParser
 from pathlib import Path
 
 import pandas as pd
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent
-ANALYSIS = ROOT / "results" / "expanded_experiments" / "analysis"
+
+parser = ArgumentParser(description="Plot benchmark analysis figures.")
+parser.add_argument(
+    "--experiment-dir",
+    default=str(ROOT / "results" / "expanded_experiments"),
+    help="folder written by run_experiments.py and analyze_experiments.py"
+)
+ANALYSIS = Path(parser.parse_args().experiment_dir) / "analysis"
 OUTPUT = ANALYSIS / "figures"
 
 OUTPUT.mkdir(parents=True, exist_ok=True)

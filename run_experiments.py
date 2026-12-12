@@ -1,13 +1,32 @@
 
+#Run the full benchmark: every candidate budget with every search seed
+#Each run calls benchmark_runner.py on both datasets and all five development splits
+#Usage: python run_experiments.py [--config configs/benchmark.json] [--output-dir results/expanded_experiments]
+#GA sensitivity run: python run_experiments.py --config configs/benchmark_ga_pop4.json --output-dir results/ga_population4_experiments
+
 import json
 import subprocess
 import sys
+from argparse import ArgumentParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-BASE_CONFIG = ROOT / "configs" / "benchmark.json"
-EXPERIMENT_DIR = ROOT / "results" / "expanded_experiments"
+parser = ArgumentParser(description="Run all budget and search-seed combinations.")
+parser.add_argument(
+    "--config",
+    default=str(ROOT / "configs" / "benchmark.json"),
+    help="base benchmark config; its ga_options are kept for every run"
+)
+parser.add_argument(
+    "--output-dir",
+    default=str(ROOT / "results" / "expanded_experiments"),
+    help="folder for the per-run results"
+)
+args = parser.parse_args()
+
+BASE_CONFIG = Path(args.config)
+EXPERIMENT_DIR = Path(args.output_dir)
 CONFIG_DIR = EXPERIMENT_DIR / "configs"
 
 BUDGETS = [4, 8, 12, 16]

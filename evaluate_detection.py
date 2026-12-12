@@ -1,4 +1,9 @@
+#Score the leakage checker against the injected leak labels
+#Uses the original (unrepaired) pipeline of every dataset, condition and split, and
+#writes per-leak precision, recall and F1 to <experiment-dir>/analysis/detection_metrics.csv
+#Usage: python evaluate_detection.py [--experiment-dir results/expanded_experiments]
 
+from argparse import ArgumentParser
 from pathlib import Path
 import pandas as pd
 from sklearn.metrics import (
@@ -10,7 +15,13 @@ from sklearn.metrics import (
 
 ROOT = Path(__file__).resolve().parent
 
-OUTPUT = ROOT / "results" / "expanded_experiments" / "analysis"
+parser = ArgumentParser(description="Compute leakage detection metrics.")
+parser.add_argument(
+    "--experiment-dir",
+    default=str(ROOT / "results" / "expanded_experiments"),
+    help="folder written by run_experiments.py and analyze_experiments.py"
+)
+OUTPUT = Path(parser.parse_args().experiment_dir) / "analysis"
 
 df = pd.read_csv(OUTPUT / "combined_candidates.csv")
 

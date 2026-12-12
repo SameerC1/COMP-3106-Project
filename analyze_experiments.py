@@ -1,9 +1,21 @@
 
+#Combine the outputs of every budget/seed run into analysis tables
+#Reads <experiment-dir>/budget_*_seed_*/ and writes CSV summaries to <experiment-dir>/analysis/
+#Usage: python analyze_experiments.py [--experiment-dir results/expanded_experiments]
+
+from argparse import ArgumentParser
 from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-RESULTS = ROOT / "results" / "expanded_experiments"
+
+parser = ArgumentParser(description="Combine benchmark runs into analysis tables.")
+parser.add_argument(
+    "--experiment-dir",
+    default=str(ROOT / "results" / "expanded_experiments"),
+    help="folder written by run_experiments.py"
+)
+RESULTS = Path(parser.parse_args().experiment_dir)
 OUTPUT = RESULTS / "analysis"
 
 OUTPUT.mkdir(parents=True, exist_ok=True)

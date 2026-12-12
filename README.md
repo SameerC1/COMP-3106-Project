@@ -43,6 +43,8 @@ Identical feature rows are grouped during splitting to prevent duplicates from u
 
 The final-test partition remains fixed across all development split seeds and is not used during training, repair selection or candidate evaluation.
 
+Both datasets are already included in `data/`, so no download is needed. `download.py` fetches them again from Kaggle if required (this needs `kagglehub`).
+
 ## Implementation
 
 ### Machine Learning Pipeline
@@ -105,6 +107,8 @@ If no qualifying repair is found, the original pipeline is retained.
 
 ## Getting Started
 
+The code was developed and tested with Python 3.13.
+
 ### 1. Clone the repository
 
 ```bash
@@ -143,6 +147,10 @@ python -m pip install -r requirements.txt
 ```bash
 python -m pytest -v
 ```
+
+Expected result: `32 passed, 21 subtests passed`.
+
+`test_repair_search.py`, `test_chromosome_expansion.py` and `test_evaluation.py` cover the chromosome space, search budgets, duplicate-candidate prevention, the leakage checker and rule-based repair. `regression_suite.py` covers the acceptance rule, candidate ranking, edit counting, cross-split duplicate detection and scaler tracing.
 
 ## Running the Experiments
 
@@ -209,14 +217,29 @@ This reconstructs the previously selected pipelines and evaluates them on the re
 python plot_results.py
 ```
 
+The analysis, evaluation and plotting scripts read `results/expanded_experiments/` by default. Pass `--experiment-dir <folder>` to use another experiment folder.
+
+### Reproduce the GA sensitivity analysis
+
+The report compares the default GA (population 2, mutation rate 0.5) with a variant using population 4 and mutation rate 0.25 (`configs/benchmark_ga_pop4.json`). Every other setting is unchanged.
+
+```bash
+python run_experiments.py --config configs/benchmark_ga_pop4.json --output-dir results/ga_population4_experiments
+python analyze_experiments.py --experiment-dir results/ga_population4_experiments
+python plot_ga_sensitivity.py
+```
+
+The analysis tables and figures for this run are included in `results/ga_population4_experiments/analysis/`. `plot_ga_sensitivity.py` needs the analysis of both the default run and this run, and saves `results/figures/ga_sensitivity.png`.
+
 ## Project Structure
 
 ```text
 COMP-3106-Project/
-├── configs/
-├── data/
-├── splits/
+├── configs/                  # Benchmark configs (benchmark_ga_pop4.json: GA sensitivity run)
+├── data/                     # WDBC and Spambase CSV files
+├── splits/                   # Saved partitions for each split seed
 ├── results/                  # Generated experiment outputs
+├── download.py               # Re-downloads the datasets from Kaggle
 ├── dataset_loader.py
 ├── data_splits.py
 ├── pipelines.py
@@ -231,9 +254,14 @@ COMP-3106-Project/
 ├── evaluate_detection.py
 ├── evaluate_final_test.py
 ├── plot_results.py
+├── plot_ga_sensitivity.py
 ├── test_repair_search.py
 ├── test_evaluation.py
 ├── test_chromosome_expansion.py
+├── regression_suite.py       # Acceptance, ranking and trace regression tests
+├── pytest.ini
+├── Analysis.ipynb            # Initial dataset exploration (output in analysis_output.txt)
+├── SPEC_CHROMOSOME_TRACE.md  # Chromosome and trace contract between modules
 ├── requirements.txt
 └── README.md
 ```

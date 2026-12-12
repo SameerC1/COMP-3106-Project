@@ -1,4 +1,10 @@
+#Evaluate the selected pipelines on the reserved final-test partition
+#Rebuilds every pipeline that a method selected during the benchmark, fits it on the
+#training rows only and scores it on the final-test rows. No repair search is repeated
+#and final-test data is never used for selection
+#Usage: python evaluate_final_test.py [--experiment-dir results/expanded_experiments]
 
+from argparse import ArgumentParser
 from pathlib import Path
 
 import pandas as pd
@@ -15,7 +21,14 @@ from pipelines import fit_pipeline, MODEL_SEED
 from checker import detect_leaks
 
 ROOT = Path(__file__).resolve().parent
-OUTPUT = ROOT / "results" / "expanded_experiments" / "analysis"
+
+parser = ArgumentParser(description="Evaluate selected pipelines on the final-test partition.")
+parser.add_argument(
+    "--experiment-dir",
+    default=str(ROOT / "results" / "expanded_experiments"),
+    help="folder written by run_experiments.py and analyze_experiments.py"
+)
+OUTPUT = Path(parser.parse_args().experiment_dir) / "analysis"
 
 LOADERS = {
     "wdbc": load_wdbc,
